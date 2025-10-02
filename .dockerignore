@@ -1,0 +1,16 @@
+node_modules
+vendor
+.git
+.gitignore
+*.md
+!README.md
+.env
+.DS_Store
+Thumbs.db
+*.log
+phptest.php
+check_login.php
+fix_password.php
+setup_database.php
+add_medical_centers.php
+manage_centers.php

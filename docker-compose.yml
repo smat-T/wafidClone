@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # PHP Apache Web Server
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wafid_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/var/www/html/public
+      - ./src:/var/www/html/src
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=wafid_user
+      - DB_PASS=wafid_password
+      - DB_NAME=wafid_appointments
+    depends_on:
+      - mysql
+    networks:
+      - wafid_network
+    restart: unless-stopped
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: wafid_mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: wafid_appointments
+      MYSQL_USER: wafid_user
+      MYSQL_PASSWORD: wafid_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - wafid_network
+    restart: unless-stopped
+
+  # phpMyAdmin (Optional - for database management)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: wafid_phpmyadmin
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root_password
+    depends_on:
+      - mysql
+    networks:
+      - wafid_network
+    restart: unless-stopped
+
+networks:
+  wafid_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
