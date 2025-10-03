@@ -364,6 +364,8 @@ async function completeBooking() {
                 appointmentNumber: result.appointmentNumber,
                 appointmentDate: result.appointmentDate,
                 appointmentTime: result.appointmentTime,
+                shareToken: result.shareToken,
+                shareLink: result.shareLink,
                 passportNo: appointmentData.passportNo,
                 fullName: appointmentData.fullName,
                 centerName: centerName,
@@ -416,15 +418,63 @@ function showConfirmationPage() {
         const confirmationContainer = document.querySelector('#completedView .bg-gray-50');
         confirmationContainer.parentNode.insertBefore(appointmentInfo, confirmationContainer.nextSibling);
         
-        // Add download PDF button
+        // Add action buttons
+        const buttonContainer = document.createElement('div');
+        buttonContainer.className = 'space-y-3 mt-4';
+        
+        // View Appointment Button
+        const viewBtn = document.createElement('button');
+        viewBtn.onclick = function() { window.open('appointment/view.php?token=' + sessionData.shareToken, '_blank'); };
+        viewBtn.className = 'w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition';
+        viewBtn.innerHTML = '👁️ View Appointment Slip';
+        
+        // Download PDF Button
         const downloadBtn = document.createElement('button');
         downloadBtn.onclick = function() { downloadPDF(); };
-        downloadBtn.className = 'w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition mt-4';
-        downloadBtn.innerHTML = '📄 Download Appointment PDF';
+        downloadBtn.className = 'w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition';
+        downloadBtn.innerHTML = '📄 Download PDF';
+        
+        // Share Link Section
+        const shareSection = document.createElement('div');
+        shareSection.className = 'bg-gray-50 p-4 rounded-lg mt-4';
+        shareSection.innerHTML = `
+            <div class="text-sm font-semibold text-gray-700 mb-2">📤 Share Appointment Link</div>
+            <div class="flex gap-2">
+                <input type="text" id="shareLinkInput" value="${sessionData.shareLink}" readonly 
+                       class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
+                <button onclick="copyShareLink()" class="bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition text-sm">
+                    Copy
+                </button>
+            </div>
+            <div class="text-xs text-gray-500 mt-2">Share this link to view the appointment slip online</div>
+        `;
+        
+        buttonContainer.appendChild(viewBtn);
+        buttonContainer.appendChild(downloadBtn);
+        buttonContainer.appendChild(shareSection);
         
         const resetBtn = document.querySelector('#completedView button');
-        resetBtn.parentNode.insertBefore(downloadBtn, resetBtn);
+        resetBtn.parentNode.insertBefore(buttonContainer, resetBtn);
     }
+}
+
+function copyShareLink() {
+    const input = document.getElementById('shareLinkInput');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    document.execCommand('copy');
+    
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+    btn.classList.add('bg-green-600');
+    
+    setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('bg-green-600');
+        btn.classList.add('bg-gray-800', 'hover:bg-gray-700');
+    }, 2000);
 }
 
 function downloadPDF() {

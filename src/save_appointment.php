@@ -26,6 +26,9 @@ try {
     // Generate unique appointment number
     $appointmentNumber = 'WMC-' . date('Ymd') . '-' . strtoupper(substr(md5(uniqid()), 0, 6));
     
+    // Generate unique share token
+    $shareToken = bin2hex(random_bytes(16));
+    
     // Set appointment date (next available date - for demo, 3 days from now)
     $appointmentDate = date('Y-m-d', strtotime('+3 days'));
     $appointmentTime = '10:00:00'; // Default time
@@ -35,8 +38,8 @@ try {
         INSERT INTO appointments (
             appointment_number, passport_number, full_name, nationality, 
             destination_country, medical_center_id, appointment_date, appointment_time,
-            payment_amount, payment_status, payment_date, stripe_payment_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed', NOW(), ?)
+            payment_amount, payment_status, payment_date, stripe_payment_id, share_token
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed', NOW(), ?, ?)
     ");
     
     $stmt->execute([
@@ -49,7 +52,8 @@ try {
         $appointmentDate,
         $appointmentTime,
         $input['paymentAmount'],
-        $input['stripePaymentId'] ?? null
+        $input['stripePaymentId'] ?? null,
+        $shareToken
     ]);
     
     $appointmentId = $conn->lastInsertId();
@@ -59,12 +63,17 @@ try {
     $stmt->execute([$input['medicalCenterId']]);
     $center = $stmt->fetch();
     
+    // Generate shareable link
+    $shareLink = 'http://' . $_SERVER['HTTP_HOST'] . '/appointment/view.php?token=' . $shareToken;
+    
     echo json_encode([
         'success' => true,
         'appointmentId' => $appointmentId,
         'appointmentNumber' => $appointmentNumber,
         'appointmentDate' => $appointmentDate,
         'appointmentTime' => $appointmentTime,
+        'shareToken' => $shareToken,
+        'shareLink' => $shareLink,
         'medicalCenter' => $center
     ]);
     

@@ -74,14 +74,20 @@ mysql -u root -p
 ## 🧪 Test Patient Credentials
 
 **For Passport Verification:**
-- Passport Number: `AB0384848`
-- Full Name: `John Doe`
-- Passport Image: Any image file (system simulates OCR)
+- ✅ **Any valid passport number** (6-15 alphanumeric characters)
+  - Examples: `AB0384848`, `N12345678`, `P9876543`, `A1234567`
+- ✅ **Any valid name** (letters, spaces, hyphens, apostrophes)
+  - Examples: `John Doe`, `Mary Jane Smith`, `O'Brien`, `Jean-Pierre`
+- ✅ **Passport Image:** Any image file (JPG, PNG, GIF, WebP - max 5MB)
 
 **Sample Patient Data:**
-- Nationality: `Nigerian` (or any nationality)
+- Passport Number: Any format like `AB0384848`, `N12345678`, etc.
+- Full Name: Any name like `John Doe`, `Ahmed Ali`, `Maria Garcia`
+- Nationality: Any nationality (e.g., Nigerian, Bangladeshi, Indian)
 - Destination Country: Select from available countries
 - Medical Center: Will load based on country selection
+
+**Note:** The system now accepts ANY valid passport number and name. No need to use specific test credentials!
 
 ---
 
